@@ -23,15 +23,14 @@ export const getNotes = async (req, res) => {
   try {
     const notes = await prisma.note.findMany({ 
       where: { userId: req.user.id },
-      // select only the fields we need
       select: { 
         id: true, 
         title: true, 
         content: true,
-        createdAt: true, // This is our new field
+        createdAt: true,
         updatedAt: true
       },
-      orderBy: { createdAt: 'desc' } // Shows newest notes first
+      orderBy: { createdAt: 'desc' }
     });
     res.json(notes);
   } catch (err) {
@@ -49,7 +48,7 @@ export const searchNotes = async (req, res) => {
       pipeline: [
         {
           "$vectorSearch": {
-            "index": "vector_index", // Must match MongoDB Atlas name
+            "index": "vector_index",
             "path": "embedding",
             "queryVector": queryVector,
             "numCandidates": 100,
@@ -66,19 +65,17 @@ export const searchNotes = async (req, res) => {
   }
 };
 
-// Update an existing note
 export const updateNote = async (req, res) => {
   const { id } = req.params;
   const { title, content } = req.body;
 
   try {
-    // If the content changes, we should ideally re-generate the embedding
     const vector = await generateEmbedding(`${title} ${content}`);
 
     const updatedNote = await prisma.note.update({
       where: { 
         id: id,
-        userId: req.user.id // Security: Ensure this user owns the note
+        userId: req.user.id
       },
       data: {
         title,
@@ -93,7 +90,6 @@ export const updateNote = async (req, res) => {
   }
 };
 
-// Delete a note
 export const deleteNote = async (req, res) => {
   const { id } = req.params;
 
@@ -101,7 +97,7 @@ export const deleteNote = async (req, res) => {
     await prisma.note.delete({
       where: { 
         id: id,
-        userId: req.user.id // Security: Ensure this user owns the note
+        userId: req.user.id
       }
     });
     res.json({ message: "Note deleted successfully" });

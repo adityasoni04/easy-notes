@@ -7,7 +7,7 @@ router.use(authenticate);
 router.post('/', createNote);
 router.get('/', getNotes);
 router.get('/search', searchNotes);
-router.put('/:id', updateNote);    // URL will look like /api/notes/123abc
+router.put('/:id', updateNote);   
 router.delete('/:id', deleteNote);
 
 export default router;

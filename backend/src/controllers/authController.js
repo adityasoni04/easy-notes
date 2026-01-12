@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import prisma from '../config/db.js';
 
 export const register = async (req, res) => {
-  const { name, email, password } = req.body; // <-- Added name here
+  const { name, email, password } = req.body;
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
